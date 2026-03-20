@@ -1,0 +1,25 @@
+import React from 'react';
+
+const AnswerPanel = ({ answer, query }) => {
+    if (!answer) return null;
+
+    return (
+        <div style={{
+            marginTop: '16px',
+            padding: '16px',
+            background: '#0f172a',
+            borderRadius: '8px',
+            borderLeft: '4px solid #6366f1'
+        }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+                <span>🤖</span>
+                <h3 style={{ margin: 0, fontSize: '14px', color: '#94a3b8' }}>
+                    Ответ на запрос: "{query}"
+                </h3>
+            </div>
+            <p style={{ margin: 0, lineHeight: 1.6 }}>{answer}</p>
+        </div>
+    );
+};
+
+export default AnswerPanel;
