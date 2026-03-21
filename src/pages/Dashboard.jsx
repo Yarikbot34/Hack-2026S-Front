@@ -5,34 +5,45 @@ import GraphView from '../components/Graph/GraphView';
 import FiltersPanel from '../components/Filters/FiltersPanel';
 import NewsList from '../components/News/NewsList';
 import RelatedNews from '../components/News/RelatedNews';
+import { searchNews, getAIAnswer, fetchGraphData } from '../services/api';
 
 const Dashboard = () => {
     const [selectedNode, setSelectedNode] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [answer, setAnswer] = useState('');
-    const [filters, setFilters] = useState({ date: '', topic: '' });
+    const [filters, setFilters] = useState({ date: '' });
     const [loading, setLoading] = useState(false);
+    const [graphData, setGraphData] = useState({ nodes: [], links: [] });
 
-    const mockGraphData = {
-        nodes: [
-            { id: 'elon', name: 'Илон Маск', type: 'person' },
-            { id: 'spacex', name: 'SpaceX', type: 'organization' },
-            { id: 'tesla', name: 'Tesla', type: 'organization' },
-        ],
-        links: [
-            { source: 'elon', target: 'spacex', relation: 'основатель' },
-            { source: 'elon', target: 'tesla', relation: 'CEO' },
-        ]
-    };
+    // Загрузка графа при монтировании
+    React.useEffect(() => {
+        const loadGraph = async () => {
+            try {
+                const data = await fetchGraphData();
+                setGraphData(data);
+            } catch (err) {
+                console.error('Ошибка загрузки графа:', err);
+            }
+        };
+        loadGraph();
+    }, []);
 
     const handleSearch = async (query) => {
         setLoading(true);
         setSearchQuery(query);
-        setTimeout(() => {
-            setAnswer(`По запросу "${query}" найдены материалы. Илон Маск связан с SpaceX и Tesla. 
-Основные события: запуск Starship, новые планы по колонизации Марса, рекордные продажи Tesla.`);
+        try {
+            // Поиск новостей
+            await searchNews(query);
+
+            // Получение ответа от AI
+            const aiResponse = await getAIAnswer(query);
+            setAnswer(aiResponse.answer || aiResponse.message || 'Ответ получен');
+        } catch (err) {
+            setAnswer('Произошла ошибка при обработке запроса');
+            console.error(err);
+        } finally {
             setLoading(false);
-        }, 1000);
+        }
     };
 
     const getNodeType = (type) => {
@@ -44,179 +55,173 @@ const Dashboard = () => {
     return (
         <div style={{
             minHeight: '100vh',
-            background: 'linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%)',
-            width: '100%',
-            padding: '16px 24px'
+            background: '#0f172a',
+            width: '100%'
         }}>
-            {/* Header с поиском - на всю ширину */}
+            {/* Header */}
             <div style={{
-                maxWidth: '1400px',
-                margin: '0 auto 20px'
+                background: '#1e293b',
+                borderBottom: '1px solid #334155',
+                padding: '20px 32px'
             }}>
-                <SearchBar onSearch={handleSearch} loading={loading} />
+                <h1 style={{ margin: 0, fontSize: '28px', color: '#f1f5f9' }}>
+                    📰 News Intelligence Platform
+                </h1>
+                <p style={{
+                    margin: '8px 0 0',
+                    fontSize: '14px',
+                    color: '#94a3b8'
+                }}>
+                    Агрегатор новостей с AI-аналитикой
+                </p>
             </div>
 
-            {/* Main Content Grid */}
+            {/* Main Content */}
             <div style={{
                 maxWidth: '1400px',
                 margin: '0 auto',
-                display: 'grid',
-                gridTemplateColumns: '1fr 320px',
-                gap: '16px'
+                padding: '32px'
             }}>
-                {/* Left Column - шире */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                    {/* Ответ AI */}
-                    {answer && (
+                <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 380px',
+                    gap: '24px'
+                }}>
+                    {/* Left Column */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                        {/* Поиск + Ответ AI */}
                         <div style={{
-                            background: 'rgba(30, 41, 59, 0.6)',
-                            backdropFilter: 'blur(12px)',
-                            padding: '20px',
-                            borderRadius: '16px',
-                            border: '1px solid rgba(99, 102, 241, 0.2)',
-                            boxShadow: '0 4px 24px rgba(0, 0, 0, 0.3)'
+                            background: '#1e293b',
+                            padding: '24px',
+                            borderRadius: '16px'
                         }}>
-                            <AnswerPanel answer={answer} query={searchQuery} />
+                            <SearchBar onSearch={handleSearch} loading={loading} />
+                            {answer && <AnswerPanel answer={answer} query={searchQuery} />}
                         </div>
-                    )}
 
-                    {/* Выбранный узел */}
-                    {selectedNode && (
-                        <div style={{
-                            background: 'rgba(30, 41, 59, 0.6)',
-                            backdropFilter: 'blur(12px)',
-                            padding: '14px 20px',
-                            borderRadius: '14px',
-                            border: '1px solid rgba(99, 102, 241, 0.3)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '12px',
-                            boxShadow: '0 4px 24px rgba(0, 0, 0, 0.2)'
-                        }}>
-                            <span style={{ fontSize: '20px' }}>
-                                {selectedNode.type === 'person' ? '👤' : '🏢'}
-                            </span>
-                            <div>
-                                <span style={{
-                                    color: '#818cf8',
-                                    fontSize: '13px',
-                                    fontWeight: '600'
-                                }}>✓ Выбрано:</span>
-                                <span style={{
-                                    color: '#e0e7ff',
-                                    fontSize: '15px',
-                                    fontWeight: '700',
-                                    marginLeft: '8px'
-                                }}>{selectedNode.name}</span>
-                                <span style={{
-                                    color: '#c7d2fe',
-                                    fontSize: '11px',
-                                    marginLeft: '8px',
-                                    background: 'rgba(99, 102, 241, 0.3)',
-                                    padding: '3px 10px',
-                                    borderRadius: '20px',
-                                    fontWeight: '600'
-                                }}>{getNodeType(selectedNode.type)}</span>
+                        {/* Выбранный узел */}
+                        {selectedNode && (
+                            <div style={{
+                                background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(236, 72, 153, 0.05))',
+                                padding: '14px 20px',
+                                borderRadius: '12px',
+                                borderLeft: '4px solid #6366f1',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '12px'
+                            }}>
+                                <span style={{ fontSize: '20px' }}>
+                                    {selectedNode.type === 'person' ? '👤' : '🏢'}
+                                </span>
+                                <div>
+                                    <span style={{
+                                        color: '#94a3b8',
+                                        fontSize: '13px',
+                                        fontWeight: '500'
+                                    }}>
+                                        ✓ Выбрано:
+                                    </span>
+                                    <span style={{
+                                        color: '#f1f5f9',
+                                        fontSize: '15px',
+                                        fontWeight: '600',
+                                        marginLeft: '8px'
+                                    }}>
+                                        {selectedNode.name}
+                                    </span>
+                                    <span style={{
+                                        color: '#6366f1',
+                                        fontSize: '12px',
+                                        marginLeft: '8px',
+                                        background: 'rgba(99, 102, 241, 0.2)',
+                                        padding: '2px 8px',
+                                        borderRadius: '20px'
+                                    }}>
+                                        {getNodeType(selectedNode.type)}
+                                    </span>
+                                </div>
                             </div>
-                        </div>
-                    )}
+                        )}
 
-                    {/* Граф связей */}
-                    <div style={{
-                        background: 'rgba(30, 41, 59, 0.6)',
-                        backdropFilter: 'blur(12px)',
-                        padding: '20px',
-                        borderRadius: '16px',
-                        border: '1px solid rgba(99, 102, 241, 0.2)',
-                        minHeight: '380px',
-                        boxShadow: '0 4px 24px rgba(0, 0, 0, 0.3)'
-                    }}>
-                        <h2 style={{
-                            margin: '0 0 16px',
-                            fontSize: '16px',
-                            color: '#e0e7ff',
-                            fontWeight: '700',
-                            letterSpacing: '0.3px'
-                        }}>Граф связей</h2>
-                        <GraphView
-                            data={mockGraphData}
-                            onNodeClick={setSelectedNode}
-                            selectedNode={selectedNode}
-                        />
-                    </div>
-
-                    {/* Новости по выбранному узлу */}
-                    {selectedNode && (
+                        {/* Граф связей */}
                         <div style={{
-                            background: 'rgba(30, 41, 59, 0.6)',
-                            backdropFilter: 'blur(12px)',
-                            padding: '20px',
-                            borderRadius: '16px',
-                            border: '1px solid rgba(239, 68, 68, 0.3)',
-                            borderLeft: '3px solid #ef4444',
-                            boxShadow: '0 4px 24px rgba(0, 0, 0, 0.3)'
+                            background: '#1e293b',
+                            padding: '24px',
+                            borderRadius: '16px'
                         }}>
                             <h2 style={{
-                                margin: '0 0 16px',
-                                fontSize: '16px',
-                                color: '#e0e7ff',
-                                fontWeight: '700',
+                                margin: '0 0 20px',
+                                fontSize: '20px',
+                                color: '#f1f5f9'
+                            }}>
+                                Граф связей
+                            </h2>
+                            <GraphView
+                                data={graphData}
+                                onNodeClick={setSelectedNode}
+                                selectedNode={selectedNode}
+                            />
+                        </div>
+
+                        {/* Новости по выбранному узлу */}
+                        {selectedNode && (
+                            <div style={{
+                                background: '#1e293b',
+                                padding: '24px',
+                                borderRadius: '16px',
+                                borderLeft: '4px solid #ef4444'
+                            }}>
+                                <h2 style={{
+                                    margin: '0 0 16px',
+                                    fontSize: '18px',
+                                    color: '#f1f5f9',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '8px'
+                                }}>
+                                    <span>📰</span>
+                                    Новости о: {selectedNode.name}
+                                </h2>
+                                <RelatedNews selectedNode={selectedNode} />
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Right Column */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                        <div style={{
+                            background: '#1e293b',
+                            padding: '24px',
+                            borderRadius: '16px'
+                        }}>
+                            <h2 style={{
+                                margin: '0 0 20px',
+                                fontSize: '20px',
+                                color: '#f1f5f9'
+                            }}>
+                                Фильтры
+                            </h2>
+                            <FiltersPanel filters={filters} onFilterChange={setFilters} />
+                        </div>
+
+                        <div style={{
+                            background: '#1e293b',
+                            padding: '24px',
+                            borderRadius: '16px'
+                        }}>
+                            <h2 style={{
+                                margin: '0 0 20px',
+                                fontSize: '20px',
+                                color: '#f1f5f9',
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: '8px'
                             }}>
-                                <span>📰</span>
-                                Новости о: {selectedNode.name}
+                                <span>🔥</span>
+                                Последние новости
                             </h2>
-                            <RelatedNews selectedNode={selectedNode} />
+                            <NewsList selectedNode={null} filters={filters} limit={3} />
                         </div>
-                    )}
-                </div>
-
-                {/* Right Column - два блока */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                    {/* Фильтры */}
-                    <div style={{
-                        background: 'rgba(30, 41, 59, 0.6)',
-                        backdropFilter: 'blur(12px)',
-                        padding: '20px',
-                        borderRadius: '16px',
-                        border: '1px solid rgba(99, 102, 241, 0.2)',
-                        boxShadow: '0 4px 24px rgba(0, 0, 0, 0.3)'
-                    }}>
-                        <h2 style={{
-                            margin: '0 0 16px',
-                            fontSize: '16px',
-                            color: '#e0e7ff',
-                            fontWeight: '700'
-                        }}>Фильтры</h2>
-                        <FiltersPanel filters={filters} onFilterChange={setFilters} />
-                    </div>
-
-                    {/* Последние новости */}
-                    <div style={{
-                        background: 'rgba(30, 41, 59, 0.6)',
-                        backdropFilter: 'blur(12px)',
-                        padding: '20px',
-                        borderRadius: '16px',
-                        border: '1px solid rgba(99, 102, 241, 0.2)',
-                        flex: 1,
-                        minHeight: '280px',
-                        boxShadow: '0 4px 24px rgba(0, 0, 0, 0.3)'
-                    }}>
-                        <h2 style={{
-                            margin: '0 0 16px',
-                            fontSize: '16px',
-                            color: '#e0e7ff',
-                            fontWeight: '700',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '8px'
-                        }}>
-                            <span>🔥</span>
-                            Последние новости
-                        </h2>
-                        <NewsList selectedNode={null} filters={filters} limit={3} />
                     </div>
                 </div>
             </div>

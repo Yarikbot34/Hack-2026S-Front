@@ -1,60 +1,68 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { fetchRelatedNews } from '../services/api';
 
 const RelatedNews = ({ selectedNode }) => {
-    const relatedNewsData = {
-        'Илон Маск': [
-            {
-                id: 1,
-                title: "Илон Маск представил новые планы по колонизации Марса",
-                date: "2024-03-19",
-                summary: "Глава SpaceX рассказал о планах на ближайшие 5 лет по созданию города на Марсе."
-            },
-            {
-                id: 2,
-                title: "Илон Маск стал самым богатым человеком в мире",
-                date: "2024-03-15",
-                summary: "Состояние Маска достигло рекордных $250 миллиардов."
+    const [news, setNews] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        if (!selectedNode) {
+            setNews([]);
+            return;
+        }
+
+        const loadRelatedNews = async () => {
+            setLoading(true);
+            setError(null);
+            try {
+                const data = await fetchRelatedNews(selectedNode.name);
+                setNews(data);
+            } catch (err) {
+                setError('Не удалось загрузить связанные новости');
+                console.error(err);
+            } finally {
+                setLoading(false);
             }
-        ],
-        'SpaceX': [
-            {
-                id: 1,
-                title: "SpaceX успешно запустила Starship",
-                date: "2024-03-20",
-                summary: "Пятый испытательный полет Starship прошел успешно, корабль достиг орбиты."
-            },
-            {
-                id: 2,
-                title: "SpaceX запустила очередную партию спутников Starlink",
-                date: "2024-03-17",
-                summary: "На орбиту выведено 60 новых спутников для глобального интернета."
-            }
-        ],
-        'Tesla': [
-            {
-                id: 1,
-                title: "Tesla отчиталась о рекордных продажах",
-                date: "2024-03-18",
-                summary: "Продажи электромобилей выросли на 25% по сравнению с прошлым кварталом."
-            },
-            {
-                id: 2,
-                title: "Tesla открыла новый завод в Европе",
-                date: "2024-03-14",
-                summary: "Завод в Германии начнет производство к концу года."
-            }
-        ]
-    };
-    const news = relatedNewsData[selectedNode?.name] || [];
+        };
+
+        loadRelatedNews();
+    }, [selectedNode]);
+
+    if (!selectedNode) {
+        return null;
+    }
+
+    if (loading) {
+        return (
+            <div style={{
+                textAlign: 'center',
+                padding: '40px',
+                color: '#94a3b8'
+            }}>
+                ⏳ Загрузка...
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div style={{
+                textAlign: 'center',
+                padding: '40px',
+                color: '#ef4444'
+            }}>
+                ❌ {error}
+            </div>
+        );
+    }
 
     if (news.length === 0) {
         return (
             <div style={{
                 textAlign: 'center',
                 padding: '40px',
-                color: '#a5b4fc',
-                fontSize: '14px',
-                fontWeight: '500'
+                color: '#94a3b8'
             }}>
                 📭 Нет новостей по этому узлу
             </div>
@@ -65,39 +73,36 @@ const RelatedNews = ({ selectedNode }) => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {news.map(item => (
                 <div key={item.id} style={{
-                    padding: '14px',
-                    background: 'rgba(15, 23, 42, 0.5)',
+                    padding: '16px',
+                    background: '#0f172a',
                     borderRadius: '12px',
-                    border: '1px solid rgba(99, 102, 241, 0.2)',
+                    border: '1px solid #334155',
                     transition: 'all 0.2s'
                 }}>
                     <div style={{
-                        fontWeight: '700',
+                        fontWeight: '600',
                         marginBottom: '8px',
-                        fontSize: '14px',
-                        color: '#e0e7ff',
-                        lineHeight: 1.4
+                        fontSize: '15px',
+                        color: '#f1f5f9'
                     }}>
                         {item.title}
                     </div>
                     <div style={{
-                        fontSize: '11px',
-                        color: '#818cf8',
+                        fontSize: '12px',
+                        color: '#94a3b8',
                         marginBottom: '8px',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '6px',
-                        fontWeight: '500'
+                        gap: '8px'
                     }}>
-                        <span>📅 {item.date}</span>
+                        <span>📅 {item.publication_date}</span>
                     </div>
                     <div style={{
-                        fontSize: '12px',
-                        color: '#c7d2fe',
-                        lineHeight: 1.5,
-                        fontWeight: '500'
+                        fontSize: '13px',
+                        color: '#cbd5e1',
+                        lineHeight: 1.5
                     }}>
-                        {item.summary}
+                        {item.text}
                     </div>
                 </div>
             ))}
