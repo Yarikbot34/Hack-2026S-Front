@@ -65,12 +65,6 @@ const GraphView = ({ data, onNodeClick, selectedNode }) => {
                     zIndex: 1
                 }}
             >
-                <defs>
-                    <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#6366f1" stopOpacity="0.8" />
-                        <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.8" />
-                    </linearGradient>
-                </defs>
                 {data.links.map((link, index) => {
                     const sourcePos = nodePositions[link.source];
                     const targetPos = nodePositions[link.target];
@@ -81,6 +75,7 @@ const GraphView = ({ data, onNodeClick, selectedNode }) => {
 
                     return (
                         <g key={`link-${index}`}>
+                            {/* Свечение для активных линий */}
                             {isConnectedToSelected && (
                                 <line
                                     x1={sourcePos.x}
@@ -88,19 +83,21 @@ const GraphView = ({ data, onNodeClick, selectedNode }) => {
                                     x2={targetPos.x}
                                     y2={targetPos.y}
                                     stroke="#6366f1"
-                                    strokeWidth={8}
-                                    strokeOpacity="0.2"
+                                    strokeWidth={12}
+                                    strokeOpacity="0.3"
                                     style={{ filter: 'blur(6px)' }}
                                 />
                             )}
+                            {/* ОСНОВНАЯ ЛИНИЯ - ЯВНАЯ И ВИДИМАЯ */}
                             <line
                                 x1={sourcePos.x}
                                 y1={sourcePos.y}
                                 x2={targetPos.x}
                                 y2={targetPos.y}
-                                stroke={isConnectedToSelected ? 'url(#lineGradient)' : '#475569'}
-                                strokeWidth={isConnectedToSelected ? 3 : 2}
-                                strokeOpacity={isConnectedToSelected ? 1 : 0.6}
+                                stroke={isConnectedToSelected ? '#8b5cf6' : '#6366f1'}
+                                strokeWidth={3}
+                                strokeOpacity={1}
+                                strokeDasharray="none"
                             />
                         </g>
                     );
