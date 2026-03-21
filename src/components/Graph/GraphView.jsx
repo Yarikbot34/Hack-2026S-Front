@@ -61,6 +61,7 @@ const GraphView = ({ data, onNodeClick, selectedNode }) => {
     }, []);
 
     // Отрисовка линий связей
+    // Отрисовка линий связей
     const renderLinks = () => {
         if (!data?.links || Object.keys(nodePositions).length === 0) return null;
 
@@ -78,8 +79,8 @@ const GraphView = ({ data, onNodeClick, selectedNode }) => {
             >
                 <defs>
                     <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#6366f1" stopOpacity="0.8" />
-                        <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.8" />
+                        <stop offset="0%" stopColor="#6366f1" stopOpacity="1" />
+                        <stop offset="100%" stopColor="#8b5cf6" stopOpacity="1" />
                     </linearGradient>
                 </defs>
                 {data.links.map((link, index) => {
@@ -101,23 +102,23 @@ const GraphView = ({ data, onNodeClick, selectedNode }) => {
                                     x2={targetPos.x}
                                     y2={targetPos.y}
                                     stroke="#6366f1"
-                                    strokeWidth={8}
-                                    strokeOpacity="0.2"
+                                    strokeWidth={12}
+                                    strokeOpacity="0.3"
                                     style={{
-                                        filter: 'blur(6px)',
+                                        filter: 'blur(8px)',
                                         transition: 'all 0.5s ease'
                                     }}
                                 />
                             )}
-                            {/* Основная линия */}
+                            {/* Основная линия - ВСЕГДА ВИДИМАЯ */}
                             <line
                                 x1={sourcePos.x}
                                 y1={sourcePos.y}
                                 x2={targetPos.x}
                                 y2={targetPos.y}
-                                stroke={isConnectedToSelected ? 'url(#lineGradient)' : '#475569'}
-                                strokeWidth={isConnectedToSelected ? 3 : 2}
-                                strokeOpacity={isConnectedToSelected ? 1 : 0.6}
+                                stroke={isConnectedToSelected ? '#8b5cf6' : '#6366f1'}
+                                strokeWidth={isConnectedToSelected ? 3 : 2.5}
+                                strokeOpacity={1}
                                 style={{
                                     transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)'
                                 }}
@@ -155,7 +156,8 @@ const GraphView = ({ data, onNodeClick, selectedNode }) => {
                 style={{
                     position: 'relative',
                     height: '280px',
-                    width: '100%'
+                    width: '100%',
+                    overflowY: 'auto'
                 }}
             >
                 {/* Линии связей - рендерим ПЕРЕД узлами */}
@@ -250,24 +252,6 @@ const GraphView = ({ data, onNodeClick, selectedNode }) => {
                     );
                 })}
             </div>
-
-            {/* Информация о выбранном узле */}
-            {selectedNode && (
-                <div style={{
-                    marginTop: '16px',
-                    padding: '14px 16px',
-                    background: '#1e293b',
-                    borderRadius: '12px',
-                    borderLeft: '3px solid #6366f1',
-                    fontSize: '13px',
-                    animation: 'fadeIn 0.3s ease'
-                }}>
-                    <strong style={{ color: '#6366f1' }}>✓ Выбрано: {selectedNode.name}</strong>
-                    <span style={{ color: '#94a3b8', marginLeft: '8px' }}>
-                        ({selectedNode.type === 'person' ? 'Человек' : 'Организация'})
-                    </span>
-                </div>
-            )}
 
             {/* CSS анимации */}
             <style>{`

@@ -18,10 +18,12 @@ const Dashboard = () => {
             { id: 'elon', name: 'Илон Маск', type: 'person' },
             { id: 'spacex', name: 'SpaceX', type: 'organization' },
             { id: 'tesla', name: 'Tesla', type: 'organization' },
+            { id: 'neuralink', name: 'Neuralink', type: 'organization' },  // ✅ Добавлен узел
         ],
         links: [
             { source: 'elon', target: 'spacex', relation: 'основатель' },
             { source: 'elon', target: 'tesla', relation: 'CEO' },
+            { source: 'elon', target: 'neuralink', relation: 'сооснователь' },  // ✅ Добавлена связь
         ]
     };
 
