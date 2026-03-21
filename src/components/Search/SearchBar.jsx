@@ -12,60 +12,73 @@ const SearchBar = ({ onSearch, loading }) => {
 
     return (
         <form onSubmit={handleSubmit}>
-            <div style={{ position: 'relative', display: 'flex' }}>
+            <div style={{
+                position: 'relative',
+                display: 'flex',
+                alignItems: 'center',
+                background: 'rgba(30, 41, 59, 0.7)',
+                backdropFilter: 'blur(12px)',
+                borderRadius: '50px',
+                border: '2px solid rgba(99, 102, 241, 0.3)',
+                padding: '6px 8px 6px 16px',
+                boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)'
+            }}>
+                {/* Иконка лупы */}
+                <span style={{
+                    fontSize: '20px',
+                    marginRight: '12px',
+                    color: '#818cf8',
+                    display: 'flex',
+                    alignItems: 'center'
+                }}>🔍</span>
+
                 <input
                     type="text"
                     style={{
-                        width: '100%',
-                        padding: '12px 100px 12px 16px',
-                        background: '#0f172a',
-                        border: '1px solid #334155',
-                        borderRadius: '12px',
-                        color: 'white',
+                        flex: 1,
+                        padding: '12px 0',
+                        background: 'transparent',
+                        border: 'none',
+                        color: '#e0e7ff',
                         fontSize: '15px',
                         fontFamily: 'Inter, sans-serif',
                         outline: 'none',
-                        transition: 'all 0.2s'
+                        fontWeight: '500',
+                        '::placeholder': {
+                            color: 'rgba(165, 180, 252, 0.6)'
+                        }
                     }}
                     placeholder="Введите запрос, например: Какие компании связаны с Илоном Маском?"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     disabled={loading}
-                    onFocus={(e) => {
-                        e.target.style.borderColor = '#6366f1';
-                        e.target.style.boxShadow = '0 0 0 2px rgba(99, 102, 241, 0.2)';
-                    }}
-                    onBlur={(e) => {
-                        e.target.style.borderColor = '#334155';
-                        e.target.style.boxShadow = 'none';
-                    }}
                 />
+
                 <button
                     type="submit"
                     style={{
-                        position: 'absolute',
-                        right: '8px',
-                        top: '50%',
-                        transform: 'translateY(-50%)',
-                        padding: '6px 20px',
-                        background: '#6366f1',
+                        padding: '10px 32px',
+                        background: 'linear-gradient(135deg, #7F6DEC 0%, #5C3BE1 100%)',
                         border: 'none',
-                        borderRadius: '8px',
-                        color: 'white',
+                        borderRadius: '25px',
+                        color: '#ffffff',
                         cursor: 'pointer',
                         fontFamily: 'Inter, sans-serif',
-                        fontWeight: '500',
+                        fontWeight: '600',
                         fontSize: '14px',
-                        transition: 'all 0.2s'
+                        transition: 'all 0.2s',
+                        boxShadow: '0 2px 12px rgba(92, 59, 225, 0.4)'
                     }}
                     disabled={loading || !query.trim()}
                     onMouseEnter={(e) => {
                         if (!loading && query.trim()) {
-                            e.target.style.background = '#4f46e5';
+                            e.target.style.background = 'linear-gradient(135deg, #6356B3 0%, #2F1F70 100%)';
+                            e.target.style.transform = 'scale(1.03)';
                         }
                     }}
                     onMouseLeave={(e) => {
-                        e.target.style.background = '#6366f1';
+                        e.target.style.background = 'linear-gradient(135deg, #7F6DEC 0%, #5C3BE1 100%)';
+                        e.target.style.transform = 'scale(1)';
                     }}
                 >
                     {loading ? 'Поиск...' : 'Найти'}
