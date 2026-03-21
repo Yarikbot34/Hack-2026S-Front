@@ -1,3 +1,4 @@
+// components/Search/SearchBar.jsx
 import React, { useState } from 'react';
 
 const SearchBar = ({ onSearch, loading }) => {
@@ -9,6 +10,24 @@ const SearchBar = ({ onSearch, loading }) => {
             onSearch(query);
         }
     };
+
+    const SearchIcon = () => (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth={1.5}
+            stroke="#fff"
+            className="size-6"
+            style={{ width: '20px', height: '20px' }}
+        >
+            <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
+            />
+        </svg>
+    );
 
     return (
         <form onSubmit={handleSubmit}>
@@ -23,14 +42,10 @@ const SearchBar = ({ onSearch, loading }) => {
                 padding: '6px 8px 6px 16px',
                 boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)'
             }}>
-                {/* Иконка лупы */}
-                <span style={{
-                    fontSize: '20px',
-                    marginRight: '12px',
-                    color: '#818cf8',
-                    display: 'flex',
-                    alignItems: 'center'
-                }}>🔍</span>
+                {/* SVG иконка лупы */}
+                <div style={{ marginRight: '12px', display: 'flex', alignItems: 'center', color: '#818cf8' }}>
+                    <SearchIcon />
+                </div>
 
                 <input
                     type="text"
@@ -43,10 +58,7 @@ const SearchBar = ({ onSearch, loading }) => {
                         fontSize: '15px',
                         fontFamily: 'Inter, sans-serif',
                         outline: 'none',
-                        fontWeight: '500',
-                        '::placeholder': {
-                            color: 'rgba(165, 180, 252, 0.6)'
-                        }
+                        fontWeight: '500'
                     }}
                     placeholder="Введите запрос, например: Какие компании связаны с Илоном Маском?"
                     value={query}
